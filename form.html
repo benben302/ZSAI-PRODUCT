@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中山数转产品信息收集表</title>
+<style>
+:root {
+  /* ── 原始色阶（设计系统规范） ── */
+  --gray-50:  #F9FAFB; --gray-100: #F3F4F6; --gray-200: #E5E7EB;
+  --gray-300: #D1D5DB; --gray-400: #9CA3AF; --gray-500: #6B7280;
+  --gray-600: #4B5563; --gray-700: #374151; --gray-800: #1F2937;
+  --gray-900: #111827; --gray-950: #030712;
+  --blue-50:  #EFF6FF; --blue-100: #DBEAFE; --blue-200: #BFDBFE;
+  --blue-500: #3B82F6; --blue-600: #2563EB; --blue-700: #1D4ED8;
+  --blue-900: #1E3A8A;
+
+  /* ── 语义 Token ── */
+  --primary:       #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-50:    #EFF6FF;
+  --primary-light: #DBEAFE;
+  --sidebar-bg:    #F9FAFB;
+  --sidebar-hover: #F3F4F6;
+  --sidebar-active:#EFF6FF;
+  --text:          #111827;
+  --text-2:        #4B5563;
+  --text-3:        #9CA3AF;
+  --border:        #E5E7EB;
+  --border-focus:  #2563EB;
+  --bg:            #F9FAFB;
+  --white:         #FFFFFF;
+  --success:       #16A34A;
+  --success-bg:    #F0FDF4;
+  --success-border:#BBF7D0;
+  --danger:        #DC2626;
+  --danger-bg:     #FEF2F2;
+  --warning:       #CA8A04;
+
+  /* ── 组件 Token ── */
+  --radius-sm: 6px;
+  --radius:    8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
+  --shadow:    0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,.1), 0 4px 6px rgba(0,0,0,.05);
+  --ease:      .15s cubic-bezier(.4,0,.2,1);
+  --sidebar-w: 216px;
+
+  /* ── 大类主题色 ── */
+  --c-plm:   #7C3AED;
+  --c-mes:   #2563EB;
+  --c-scm:   #059669;
+  --c-mgmt:  #D97706;
+  --c-infra: #DB2777;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px;color:var(--text);background:#fff;
+  display:flex;-webkit-font-smoothing:antialiased;
+}
+
+/* ========== 侧边栏 ========== */
+.sidebar{
+  width:var(--sidebar-w);min-width:var(--sidebar-w);
+  height:100vh;background:var(--sidebar-bg);
+  display:flex;flex-direction:column;
+  border-right:1px solid #E8EDF5;
+  overflow-y:auto;flex-shrink:0;
+}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:#D5DCE8;border-radius:2px}
+
+.sidebar-logo{
+  padding:10px 12px 8px;
+  border-bottom:1px solid #E6ECF5;
+  flex-shrink:0;
+}
+.brand{display:flex;align-items:center;gap:8px;padding:4px 6px}
+.brand-mark{
+  width:24px;height:24px;border-radius:8px;flex-shrink:0;
+  background:linear-gradient(135deg,#1677FF 0%,#6D5CFF 58%,#B56BFF 100%);
+}
+.brand-name{font-size:12px;font-weight:750;line-height:1.3}
+.brand-sub{font-size:10px;color:var(--text-3);margin-top:1px}
+
+.sidebar-nav{flex:1;padding:4px 8px}
+
+.nav-section-label{
+  font-size:10px;font-weight:600;color:#9099AA;
+  padding:6px 10px 4px;letter-spacing:.3px;
+}
+
+/* 大类 */
+.cat-item{
+  display:flex;align-items:center;gap:6px;
+  padding:6px 10px;margin:1px 0;
+  border-radius:5px;cursor:pointer;
+  font-size:12px;font-weight:600;color:var(--text-2);
+  transition:all var(--ease);user-select:none;
+}
+.cat-item:hover{background:var(--sidebar-hover);color:var(--text)}
+.cat-item.open{color:var(--text)}
+.cat-item .ci-icon{font-size:13px;flex-shrink:0;width:18px;text-align:center}
+.cat-item .ci-name{flex:1}
+.cat-item .ci-arrow{
+  width:12px;height:12px;opacity:.4;flex-shrink:0;
+  transition:transform var(--ease);
+}
+.cat-item.open .ci-arrow{transform:rotate(90deg);opacity:.7}
+.cat-item .ci-badge{
+  font-size:9px;font-weight:700;padding:1px 6px;border-radius:100px;
+  background:var(--cc);color:#fff;display:none;
+}
+.cat-item.has-data .ci-badge{display:block}
+
+/* 子类 */
+.sub-list{display:none;padding-bottom:2px}
+.sub-list.open{display:block}
+.sub-item{
+  display:flex;align-items:center;gap:6px;
+  padding:4px 10px 4px 30px;margin:0;
+  border-radius:5px;cursor:pointer;
+  font-size:11.5px;color:#697386;font-weight:500;
+  transition:all var(--ease);user-select:none;position:relative;
+  line-height:1.4;
+}
+.sub-item:hover{background:var(--sidebar-hover);color:var(--text)}
+.sub-item.active{background:var(--sidebar-active);color:var(--primary);font-weight:700}
+.sub-item.filled{color:var(--success)}
+.sub-item.filled::after{
+  content:'✓';position:absolute;right:8px;
+  font-size:10px;font-weight:700;color:var(--success);
+}
+
+/* 提交按钮区 */
+.sidebar-footer{
+  padding:14px 14px 20px;border-top:1px solid #E6ECF5;flex-shrink:0;
+}
+.btn-submit-side{
+  width:100%;padding:10px;border-radius:6px;
+  background:var(--text);color:#fff;border:none;
+  font-size:13px;font-weight:650;cursor:pointer;
+  font-family:inherit;transition:all var(--ease);
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.btn-submit-side:hover{background:#1a1f2e;box-shadow:var(--shadow)}
+.btn-submit-side:disabled{opacity:.4;cursor:not-allowed}
+.submit-count{
+  font-size:11px;color:var(--gray-400);text-align:center;
+  font-weight:500;letter-spacing:.01em;
+}
+
+/* ========== 主内容区 ========== */
+.main{
+  flex:1;height:100vh;overflow-y:auto;overflow-x:hidden;
+  background:var(--bg);scroll-behavior:smooth;
+  display:flex;flex-direction:column;
+}
+.main::-webkit-scrollbar{width:5px}
+.main::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:3px}
+
+/* 顶部企业名称栏 */
+.company-bar{
+  background:linear-gradient(135deg, var(--blue-900) 0%, #1D4ED8 50%, #4F46E5 100%);
+  padding:16px 36px;display:flex;align-items:center;gap:16px;
+  flex-shrink:0;position:sticky;top:0;z-index:50;
+  box-shadow:0 4px 24px rgba(37,99,235,.3);
+}
+.company-bar label{
+  font-size:13px;font-weight:600;color:rgba(255,255,255,.9);white-space:nowrap;
+  display:flex;align-items:center;gap:6px;letter-spacing:.01em;
+}
+.company-bar .req{color:#FCD34D}
+.company-bar input{
+  flex:1;max-width:380px;padding:9px 14px;
+  border:1.5px solid rgba(255,255,255,.3);border-radius:var(--radius);
+  font-size:14px;font-weight:500;color:var(--text);background:rgba(255,255,255,.95);
+  outline:none;font-family:inherit;
+  transition:border-color var(--ease),box-shadow var(--ease);
+}
+.company-bar input:focus{
+  border-color:#fff;
+  box-shadow:0 0 0 3px rgba(255,255,255,.2);
+}
+.company-bar input.err{border-color:#FCA5A5;box-shadow:0 0 0 3px rgba(239,68,68,.25)}
+.company-bar input::placeholder{color:var(--gray-400)}
+.company-bar-tip{
+  font-size:11.5px;color:rgba(255,255,255,.6);
+  white-space:nowrap;font-weight:500;
+  background:rgba(255,255,255,.1);padding:4px 10px;border-radius:100px;
+  border:1px solid rgba(255,255,255,.15);
+}
+.main-scroll{flex:1;overflow-y:auto;overflow-x:hidden;}
+
+/* 欢迎页 */
+.welcome{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100%;padding:40px;text-align:center;
+}
+.welcome-icon{font-size:56px;margin-bottom:20px;opacity:.8}
+.welcome-title{font-size:22px;font-weight:750;margin-bottom:10px}
+.welcome-desc{font-size:14px;color:var(--text-2);line-height:1.8;max-width:420px}
+.welcome-tips{
+  display:flex;flex-direction:column;gap:10px;margin-top:28px;
+  text-align:left;width:100%;max-width:360px;
+}
+.welcome-tip{
+  display:flex;align-items:flex-start;gap:10px;
+  background:var(--white);border:1px solid var(--gray-200);
+  border-radius:var(--radius);
+  padding:12px 16px;font-size:13px;color:var(--gray-600);
+  box-shadow:var(--shadow-sm);
+  transition:box-shadow var(--ease),border-color var(--ease);
+}
+.welcome-tip:hover{box-shadow:var(--shadow);border-color:var(--gray-300)}
+.welcome-tip .wt-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+
+/* 填写页 */
+.fill-page{display:none;padding:32px 40px 60px;max-width:800px}
+.fill-page.active{display:block;animation:fadeUp .25s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.fill-breadcrumb{
+  font-size:12px;color:var(--text-3);margin-bottom:18px;
+  display:flex;align-items:center;gap:6px;
+}
+.fill-breadcrumb span{color:var(--text-2)}
+
+.fill-header{
+  display:flex;align-items:flex-start;gap:14px;margin-bottom:24px;
+  padding:20px;background:var(--white);border-radius:var(--radius-lg);
+  border:1px solid var(--border);box-shadow:var(--shadow-sm);
+}
+.fill-icon{
+  width:44px;height:44px;border-radius:var(--radius);flex-shrink:0;
+  background:color-mix(in srgb,var(--cc) 10%,white);
+  color:var(--cc);font-size:20px;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid color-mix(in srgb,var(--cc) 15%,transparent);
+}
+.fill-title{font-size:17px;font-weight:700;margin-bottom:4px;color:var(--gray-900)}
+.fill-desc{font-size:13px;color:var(--gray-500);line-height:1.6}
+
+/* 条目卡 */
+.entry-card{
+  background:var(--white);border-radius:var(--radius-lg);
+  border:1.5px solid var(--border);margin-bottom:12px;
+  overflow:hidden;
+  transition:border-color var(--ease),box-shadow var(--ease);
+  box-shadow:var(--shadow-sm);
+}
+.entry-card:focus-within{
+  border-color:color-mix(in srgb,var(--cc,var(--primary)) 50%,transparent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--cc,var(--primary)) 10%,transparent),var(--shadow);
+}
+.entry-card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;
+  background:linear-gradient(to right,color-mix(in srgb,var(--cc,var(--primary)) 5%,white),white);
+  border-bottom:1px solid var(--border);
+}
+.entry-num{
+  display:flex;align-items:center;gap:8px;
+  font-size:12.5px;font-weight:600;color:var(--text-2);
+}
+.entry-num-dot{
+  width:20px;height:20px;border-radius:50%;
+  background:color-mix(in srgb,var(--cc,var(--primary)) 14%,white);
+  color:var(--cc,var(--primary));font-size:10.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.btn-del{
+  display:flex;align-items:center;gap:4px;
+  padding:4px 10px;border-radius:100px;
+  border:1px solid var(--border);background:transparent;
+  font-size:11.5px;color:var(--text-3);cursor:pointer;
+  font-family:inherit;transition:all var(--ease);
+}
+.btn-del:hover{background:var(--danger-bg);border-color:#FECACA;color:var(--danger)}
+
+.entry-body{padding:16px 18px;display:grid;gap:12px}
+
+/* 字段 */
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{
+  font-size:12px;font-weight:600;color:var(--gray-600);
+  display:flex;align-items:center;gap:4px;letter-spacing:.01em;
+}
+.req{color:var(--danger)}
+.field input,.field textarea{
+  padding:8px 12px;
+  border:1.5px solid var(--gray-200);
+  border-radius:var(--radius);font-size:13.5px;color:var(--gray-900);
+  background:var(--white);outline:none;font-family:inherit;
+  transition:border-color var(--ease),box-shadow var(--ease),background var(--ease);
+  resize:vertical;line-height:1.5;
+}
+.field input:hover,.field textarea:hover{border-color:var(--gray-300)}
+.field input:focus,.field textarea:focus{
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(37,99,235,.12);
+  background:var(--white);
+}
+.field input.err,.field textarea.err{
+  border-color:var(--danger);
+  box-shadow:0 0 0 3px rgba(220,38,38,.1);
+}
+.field input::placeholder,.field textarea::placeholder{color:var(--gray-400)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* 添加按钮 */
+.btn-add{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  width:100%;padding:10px;border-radius:var(--radius);
+  border:1.5px dashed var(--gray-200);background:var(--gray-50);
+  font-size:13px;font-weight:600;
+  color:var(--gray-400);cursor:pointer;font-family:inherit;
+  transition:all var(--ease);margin-top:2px;
+}
+.btn-add:hover{
+  border-color:var(--cc,var(--primary));
+  color:var(--cc,var(--primary));
+  background:color-mix(in srgb,var(--cc,var(--primary)) 5%,white);
+}
+
+/* 导航按钮 */
+.nav-btns{
+  display:flex;gap:10px;margin-top:28px;padding-top:20px;
+  border-top:1px solid var(--gray-100);
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 20px;border-radius:var(--radius);
+  font-size:13.5px;font-weight:600;cursor:pointer;border:none;
+  transition:all var(--ease);font-family:inherit;letter-spacing:.01em;
+  white-space:nowrap;
+}
+.btn-primary{
+  background:var(--gray-900);color:#fff;
+  box-shadow:0 1px 2px rgba(0,0,0,.15);
+}
+.btn-primary:hover{background:var(--gray-800);box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.btn-outline{
+  background:var(--white);color:var(--text-2);
+  border:1.5px solid var(--border);
+  box-shadow:var(--shadow-sm);
+}
+.btn-outline:hover{background:var(--gray-50);border-color:var(--gray-300);color:var(--text)}
+.btn-next{
+  background:var(--cc,var(--primary));color:#fff;
+  margin-left:auto;
+  box-shadow:0 2px 8px color-mix(in srgb,var(--cc,var(--primary)) 35%,transparent);
+}
+.btn-next:hover{
+  filter:brightness(1.08);
+  box-shadow:0 4px 12px color-mix(in srgb,var(--cc,var(--primary)) 40%,transparent);
+  transform:translateY(-1px);
+}
+
+/* 完成提示 */
+.done-tip{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 14px;border-radius:var(--radius);
+  background:#ECFDF5;border:1px solid #A7F3D0;
+  font-size:13px;color:var(--success);font-weight:600;
+  margin-top:16px;
+}
+
+/* ========== 成功页 ========== */
+.success-wrap{
+  display:none;height:100%;
+  flex-direction:column;align-items:center;justify-content:center;
+  padding:40px;text-align:center;background:var(--bg);
+}
+.success-wrap.show{display:flex;animation:fadeUp .35s ease}
+.suc-icon{
+  width:72px;height:72px;border-radius:50%;
+  background:var(--success-bg);color:var(--success);font-size:32px;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:20px;border:2px solid var(--success-border);
+  animation:popIn .4s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 0 0 8px rgba(22,163,74,.08);
+}
+@keyframes popIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.suc-title{font-size:22px;font-weight:700;margin-bottom:8px;color:var(--text)}
+.suc-desc{font-size:14px;color:var(--text-2);line-height:1.75;max-width:380px}
+.suc-id{
+  font-size:12px;font-family:'SF Mono',Consolas,monospace;
+  padding:7px 16px;border-radius:var(--radius);margin-top:16px;
+  background:var(--primary-50);border:1px solid var(--primary-light);
+  color:var(--primary);display:inline-block;font-weight:500;
+}
+.btn-reset{
+  margin-top:24px;padding:9px 24px;border-radius:var(--radius);
+  background:var(--white);border:1.5px solid var(--border);
+  font-size:13.5px;font-weight:600;cursor:pointer;
+  font-family:inherit;color:var(--text-2);transition:all var(--ease);
+  box-shadow:var(--shadow-sm);
+}
+.btn-reset:hover{border-color:var(--gray-400);color:var(--text);box-shadow:var(--shadow)}
+
+/* ========== 响应式 ========== */
+@media(max-width:640px){
+  :root{--sidebar-w:200px}
+  .fill-page{padding:20px 18px 60px}
+  .field-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ========== 侧边栏 ========== -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div>
+        <div class="brand-name">中山数转平台</div>
+        <div class="brand-sub">产品信息收集表</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-nav">
+    <div class="nav-section-label">服务分类</div>
+    <div id="nav-tree"></div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="submit-count" id="submit-count">已填写 0 条产品信息</div>
+  </div>
+</div>
+
+<!-- ========== 主内容区 ========== -->
+<div class="main" id="main">
+
+  <!-- 顶部企业名称 -->
+  <div class="company-bar">
+    <label>🏢 企业名称 <span class="req">*</span></label>
+    <input type="text" id="global-company" placeholder="请输入贵司全称，填写后自动带入各条产品信息"
+           maxlength="60" oninput="syncCompany()">
+    <span class="company-bar-tip">填写后所有产品信息自动带入</span>
+  </div>
+
+  <div class="main-scroll" id="main-scroll">
+
+  <!-- 欢迎页 -->
+  <div class="welcome" id="welcome-page">
+    <div class="welcome-icon">📋</div>
+    <div class="welcome-title">中山数转产品信息收集</div>
+    <div class="welcome-desc">请从左侧选择服务分类，填写贵司在该领域的产品信息。</div>
+    <div class="welcome-tips">
+      <div class="welcome-tip">
+        <span class="wt-icon">👈</span>
+        <span>点击左侧<b>大类</b>展开子分类，再点击<b>子分类</b>进入填写</span>
+      </div>
+      <div class="welcome-tip">
+        <span class="wt-icon">➕</span>
+        <span>同一分类有多个产品，可点击<b>添加产品</b>继续填写</span>
+      </div>
+      <div class="welcome-tip">
+        <span class="wt-icon">⏭️</span>
+        <span>没有对应产品的分类<b>直接跳过</b>即可</span>
+      </div>
+      <div class="welcome-tip">
+        <span class="wt-icon">✅</span>
+        <span>全部填写完成后，点击左下角<b>提交所有信息</b></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 填写页（动态生成） -->
+  <div id="fill-area"></div>
+
+  </div><!-- /main-scroll -->
+
+  <!-- 成功页 -->
+  <div class="success-wrap" id="success-page">
+    <div class="suc-icon">✓</div>
+    <div class="suc-title">提交成功！</div>
+    <div class="suc-desc">感谢您的填报，信息已成功提交。<br>平台将对内容进行整理归档。</div>
+    <div class="suc-id" id="suc-id">提交编号：—</div>
+    <button class="btn-reset" onclick="resetAll()">重新填报</button>
+  </div>
+
+</div>
+
+<script>
+/* ====================================================
+   配置数据
+==================================================== */
+const CATS = [
+  { id:'plm', name:'产品生命周期类', icon:'⚙️', color:'#7C3AED',
+    subs:['计算机辅助设计(CAD)','计算机辅助工程(CAE)','计算机辅助制造(CAM)',
+          '计算机辅助工艺规划(CAPP)','产品数据管理(PDM)','产品生命周期管理(PLM)',
+          '客户关系管理(CRM)','其他'] },
+  { id:'mes', name:'生产执行数字化', icon:'🏭', color:'#2563EB',
+    subs:['制造执行系统(MES)','数据采集与监视控制(SCADA)','高级计划与排程(APS)',
+          '分布式控制系统(DCS)','质量管理系统(QMS)','检测实验室信息管理(LIMS)',
+          '能源管理系统(EMS)','其他'] },
+  { id:'scm', name:'供应链数字化', icon:'🔗', color:'#059669',
+    subs:['物料清单(BOM)','供应链管理(SCM)','供应链关系管理(SRM)',
+          '仓储管理系统(WMS)','运输管控系统(TMS)','产业链管理','其他'] },
+  { id:'mgmt', name:'管理决策数字化', icon:'📊', color:'#D97706',
+    subs:['企业资源计划(ERP)','财务管理信息系统(FIS)','办公自动化(OA)',
+          '商业智能系统(BI)','数据中台','其他'] },
+  { id:'infra', name:'数字化基础类', icon:'🛡️', color:'#DB2777',
+    subs:['网络建设','云服务','数据采集','数据安全','网络安全'] },
+];
+
+// 飞书 Webhook（替换为实际地址）
+const FEISHU_WEBHOOK = 'https://open.feishu.cn/open-apis/bot/v2/hook/6d1628fa-930d-4c93-874b-5034aa28b3da';
+
+/* ====================================================
+   状态
+==================================================== */
+let currentPage = null; // 'catId__subIdx'
+let entryId = 0;
+// formData[key] = [ {product_name, product_desc, company}, ... ]
+const formData = {};
+
+/* ====================================================
+   渲染侧边栏导航
+==================================================== */
+function renderNav() {
+  const tree = document.getElementById('nav-tree');
+  tree.innerHTML = CATS.map(cat => `
+    <div>
+      <div class="cat-item" id="cat-${cat.id}" style="--cc:${cat.color}"
+           onclick="toggleCat('${cat.id}')">
+        <span class="ci-icon">${cat.icon}</span>
+        <span class="ci-name">${cat.name}</span>
+        <span class="ci-badge" id="badge-${cat.id}">0</span>
+        <svg class="ci-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </div>
+      <div class="sub-list" id="subs-${cat.id}">
+        ${cat.subs.map((sub,i) => `
+          <div class="sub-item" id="si-${cat.id}-${i}"
+               onclick="openSub('${cat.id}',${i})">
+            ${sub}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ====================================================
+   展开/折叠大类
+==================================================== */
+function toggleCat(catId) {
+  const catEl = document.getElementById('cat-' + catId);
+  const subEl = document.getElementById('subs-' + catId);
+  const isOpen = catEl.classList.toggle('open');
+  subEl.classList.toggle('open', isOpen);
+}
+
+/* ====================================================
+   打开子类填写页
+==================================================== */
+function openSub(catId, subIdx) {
+  const cat = CATS.find(c => c.id === catId);
+  const sub = cat.subs[subIdx];
+  const key = catId + '__' + subIdx;
+  currentPage = key;
+
+  // 高亮侧边栏
+  document.querySelectorAll('.sub-item').forEach(el => el.classList.remove('active'));
+  document.getElementById(`si-${catId}-${subIdx}`).classList.add('active');
+
+  // 隐藏欢迎页
+  document.getElementById('welcome-page').style.display = 'none';
+
+  // 渲染填写页
+  const area = document.getElementById('fill-area');
+
+  if (!formData[key]) formData[key] = [];
+
+  // 找到下一个子类（用于"下一项"按钮）
+  const allSubs = [];
+  CATS.forEach(c => c.subs.forEach((s,i) => allSubs.push({catId:c.id, subIdx:i})));
+  const curIdx = allSubs.findIndex(x => x.catId===catId && x.subIdx===subIdx);
+  const nextSub = allSubs[curIdx+1] || null;
+
+  area.innerHTML = `
+    <div class="fill-page active" id="fp-${key}" style="--cc:${cat.color}">
+      <div class="fill-breadcrumb">
+        <span>${cat.icon} ${cat.name}</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        <span>${sub}</span>
+      </div>
+      <div class="fill-header">
+        <div class="fill-icon" style="--cc:${cat.color}">${cat.icon}</div>
+        <div>
+          <div class="fill-title">${sub}</div>
+          <div class="fill-desc">填写贵司在「${sub}」方向的产品信息。如无对应产品，点击右下角跳过。</div>
+        </div>
+      </div>
+
+      <div id="entries-${key}"></div>
+
+      <button class="btn-add" style="--cc:${cat.color}" onclick="addEntry('${key}','${cat.color}')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        添加一条产品信息
+      </button>
+
+      <div class="nav-btns">
+        ${curIdx > 0 ? `<button class="btn btn-outline" onclick="openSub('${allSubs[curIdx-1].catId}',${allSubs[curIdx-1].subIdx})">← 上一项</button>` : ''}
+        <button class="btn btn-next" onclick="handleSubmit()">✓ 提交所有信息</button>
+      </div>
+    </div>
+  `;
+
+  // 恢复已填数据
+  if (formData[key].length > 0) {
+    formData[key].forEach((d,i) => addEntry(key, cat.color, d));
+  }
+
+  document.getElementById('main').scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ====================================================
+   添加条目
+==================================================== */
+function addEntry(key, color, data) {
+  const wrap = document.getElementById('entries-' + key);
+  const num  = wrap.children.length + 1;
+  const eid  = 'e' + (++entryId);
+  const globalCompany = document.getElementById('global-company')?.value.trim() || '';
+  const d    = data || {product_name:'', product_desc:'', company: globalCompany};
+
+  const el = document.createElement('div');
+  el.className = 'entry-card';
+  el.id = eid;
+  el.style.setProperty('--cc', color);
+  el.setAttribute('data-key', key);
+
+  el.innerHTML = `
+    <div class="entry-card-head">
+      <div class="entry-num">
+        <div class="entry-num-dot">${num}</div>
+        产品信息 ${num > 1 ? num : ''}
+      </div>
+      ${num > 1 ? `<button class="btn-del" onclick="delEntry('${eid}')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        删除
+      </button>` : ''}
+    </div>
+    <div class="entry-body">
+      <div class="field-row">
+        <div class="field">
+          <label>产品名称 <span class="req">*</span></label>
+          <input type="text" class="f-pname" placeholder="产品/解决方案名称" maxlength="60"
+                 value="${esc(d.product_name)}" oninput="autoSave('${key}')">
+        </div>
+        <div class="field">
+          <label>所属企业名称 <span class="req">*</span></label>
+          <input type="text" class="f-company" placeholder="贵司全称" maxlength="60"
+                 value="${esc(d.company)}" oninput="autoSave('${key}')">
+        </div>
+      </div>
+      <div class="field">
+        <label>产品介绍 <span class="req">*</span></label>
+        <textarea class="f-pdesc" rows="3" placeholder="简要描述产品功能、核心价值与适用场景（建议50~200字）"
+                  oninput="autoSave('${key}')">${esc(d.product_desc)}</textarea>
+      </div>
+    </div>
+  `;
+
+  wrap.appendChild(el);
+  if (!data) el.querySelector('.f-pname').focus();
+  autoSave(key);
+}
+
+function delEntry(eid) {
+  const el  = document.getElementById(eid);
+  const key = el.getAttribute('data-key');
+  el.remove();
+  // 重新编号
+  const wrap = document.getElementById('entries-' + key);
+  wrap.querySelectorAll('.entry-num-dot').forEach((dot,i) => dot.textContent = i+1);
+  autoSave(key);
+}
+
+/* ====================================================
+   自动保存当前页数据
+==================================================== */
+function autoSave(key) {
+  const wrap = document.getElementById('entries-' + key);
+  if (!wrap) return;
+  const items = [];
+  wrap.querySelectorAll('.entry-card').forEach(card => {
+    items.push({
+      product_name: card.querySelector('.f-pname').value.trim(),
+      product_desc: card.querySelector('.f-pdesc').value.trim(),
+      company:      card.querySelector('.f-company').value.trim(),
+    });
+  });
+  formData[key] = items;
+  updateStats();
+}
+
+/* ====================================================
+   跳过 / 下一项
+==================================================== */
+function skipSub(catId, subIdx, nextCatId, nextSubIdx) {
+  const key = catId + '__' + subIdx;
+  formData[key] = []; // 清空
+  updateNavMarks(catId, subIdx, false);
+  if (nextCatId && nextSubIdx >= 0) openSub(nextCatId, nextSubIdx);
+}
+
+function goNext(catId, subIdx, nextCatId, nextSubIdx) {
+  autoSave(catId + '__' + subIdx);
+  openSub(nextCatId, nextSubIdx);
+}
+
+/* ====================================================
+   更新侧边栏标记
+==================================================== */
+function updateStats() {
+  let total = 0;
+  CATS.forEach(cat => {
+    let catCount = 0;
+    cat.subs.forEach((sub,i) => {
+      const key   = cat.id + '__' + i;
+      const items = (formData[key] || []).filter(d => d.product_name);
+      const filled = items.length > 0;
+      const siEl  = document.getElementById(`si-${cat.id}-${i}`);
+      if (siEl) siEl.classList.toggle('filled', filled);
+      catCount += items.length;
+      total    += items.length;
+    });
+    const badge  = document.getElementById('badge-' + cat.id);
+    const catEl  = document.getElementById('cat-' + cat.id);
+    if (catCount > 0) {
+      badge.textContent = catCount;
+      catEl.classList.add('has-data');
+    } else {
+      catEl.classList.remove('has-data');
+    }
+  });
+  document.getElementById('submit-count').textContent = `已填写 ${total} 条产品信息`;
+}
+
+function updateNavMarks(catId, subIdx, filled) {
+  const si = document.getElementById(`si-${catId}-${subIdx}`);
+  if (si) si.classList.toggle('filled', filled);
+}
+
+/* ====================================================
+   提交
+==================================================== */
+async function handleSubmit() {
+  // 保存当前页
+  if (currentPage) autoSave(currentPage);
+
+  const allItems = [];
+  CATS.forEach(cat => {
+    cat.subs.forEach((sub,i) => {
+      const key = cat.id + '__' + i;
+      (formData[key] || []).forEach(d => {
+        if (d.product_name) {
+          allItems.push({ category: cat.name, sub_category: sub, ...d });
+        }
+      });
+    });
+  });
+
+  // 校验企业名称
+  const globalCompany = document.getElementById('global-company').value.trim();
+  if (!globalCompany) {
+    document.getElementById('global-company').classList.add('err');
+    document.getElementById('global-company').focus();
+    alert('请先填写顶部的企业名称');
+    return;
+  }
+
+  if (allItems.length === 0) {
+    alert('请至少填写一条产品信息后再提交');
+    return;
+  }
+
+  // 校验必填
+  let hasErr = false;
+  document.querySelectorAll('.entry-card').forEach(card => {
+    const pname   = card.querySelector('.f-pname');
+    const company = card.querySelector('.f-company');
+    const pdesc   = card.querySelector('.f-pdesc');
+    const anyVal  = pname.value.trim() || company.value.trim() || pdesc.value.trim();
+    if (!anyVal) return;
+    if (!pname.value.trim())   { pname.classList.add('err');   hasErr = true; }
+    if (!company.value.trim()) { company.classList.add('err'); hasErr = true; }
+    if (pdesc.value.trim().length < 5) { pdesc.classList.add('err'); hasErr = true; }
+  });
+  if (hasErr) { alert('请检查并补全所有带 * 的必填项'); return; }
+
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  btn.textContent = '提交中...';
+
+  const submitId   = 'SUB-' + Date.now().toString(36).toUpperCase();
+  const submitTime = new Date().toLocaleString('zh-CN');
+
+  console.log('📤 提交数据', JSON.stringify({ submitId, submitTime, items: allItems }, null, 2));
+
+  // 提交到腾讯云函数 → 写入飞书多维表格
+  try {
+    const resp = await fetch('https://1427275344-k48wvu14nz.ap-guangzhou.tencentscf.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items: allItems })
+    });
+    const result = await resp.json();
+    if (!result.success) throw new Error(result.message);
+  } catch(e) {
+    btn.disabled = false;
+    btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> 提交所有信息`;
+    alert('提交失败：' + e.message + '\n请联系管理员');
+    return;
+  }
+
+  // 显示成功页
+  document.getElementById('welcome-page').style.display = 'none';
+  document.getElementById('fill-area').innerHTML = '';
+  document.getElementById('success-page').classList.add('show');
+  document.getElementById('suc-id').textContent = '提交编号：' + submitId;
+  document.getElementById('footer-bar') && (document.getElementById('footer-bar').style.display='none');
+}
+
+/* ====================================================
+   重置
+==================================================== */
+function resetAll() {
+  Object.keys(formData).forEach(k => delete formData[k]);
+  currentPage = null;
+  entryId = 0;
+  document.getElementById('success-page').classList.remove('show');
+  document.getElementById('fill-area').innerHTML = '';
+  document.getElementById('welcome-page').style.display = '';
+  document.querySelectorAll('.sub-item').forEach(el => { el.classList.remove('active','filled'); });
+  document.querySelectorAll('.cat-item').forEach(el => el.classList.remove('open','has-data'));
+  document.querySelectorAll('.sub-list').forEach(el => el.classList.remove('open'));
+  document.getElementById('btn-submit').disabled = false;
+  document.getElementById('btn-submit').innerHTML = `
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    提交所有信息`;
+  updateStats();
+}
+
+/* ====================================================
+   同步企业名称到所有已有条目
+==================================================== */
+function syncCompany() {
+  const val = document.getElementById('global-company').value.trim();
+  document.querySelectorAll('.f-company').forEach(el => {
+    el.value = val;
+    el.classList.remove('err');
+  });
+  // 同步到 formData
+  Object.keys(formData).forEach(key => {
+    formData[key].forEach(d => d.company = val);
+  });
+  updateStats();
+}
+
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* ====================================================
+   初始化
+==================================================== */
+renderNav();
+updateStats();
+</script>
+</body>
+</html>
